@@ -1,9 +1,10 @@
 """Точка входу: створення FastAPI-застосунку і службові ендпоінти."""
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from . import config, db
+from .auth import require_api_key
 from .version import git_commit
 
 
@@ -31,3 +32,10 @@ def health():
 @app.get("/version", tags=["service"], summary="Версія застосунку і git-коміт")
 def version():
     return {"version": config.APP_VERSION, "git_commit": git_commit()}
+
+
+# ---------- Захищені ендпоінти (потрібен X-API-Key) ----------
+
+@app.get("/me", tags=["account"], summary="Інформація про поточний ключ")
+def me(key=Depends(require_api_key)):
+    return {"key_id": key["id"], "name": key["name"]}
