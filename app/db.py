@@ -40,6 +40,25 @@ CREATE TABLE IF NOT EXISTS transactions (
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS ix_tx_key_date ON transactions (key_id, date);
+
+-- Кеш офіційних курсів НБУ: скільки гривень коштує 1 одиниця валюти на дату.
+-- Минулі курси не змінюються, тож один раз отриманий курс більше не запитуємо.
+CREATE TABLE IF NOT EXISTS rates (
+    date TEXT NOT NULL,
+    cc   TEXT NOT NULL,
+    rate REAL NOT NULL,
+    PRIMARY KEY (date, cc)
+);
+
+-- Місячний бюджет (ліміт витрат у гривнях) на категорію.
+CREATE TABLE IF NOT EXISTS budgets (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    key_id      INTEGER NOT NULL REFERENCES api_keys(id),
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    month       TEXT NOT NULL,          -- YYYY-MM
+    amount      REAL NOT NULL CHECK (amount > 0),
+    UNIQUE (key_id, category_id, month)
+);
 """
 
 

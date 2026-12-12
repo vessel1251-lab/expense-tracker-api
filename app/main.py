@@ -5,7 +5,7 @@ from fastapi import Depends, FastAPI
 
 from . import config, db
 from .auth import require_api_key
-from .routers import categories, transactions
+from .routers import categories, currency, reports, transactions
 from .version import git_commit
 
 
@@ -44,3 +44,5 @@ def me(key=Depends(require_api_key)):
 
 app.include_router(categories.router)
 app.include_router(transactions.router)
+app.include_router(reports.router)
+app.include_router(currency.router)

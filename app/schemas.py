@@ -68,3 +68,25 @@ class TransactionOut(BaseModel):
     currency: str
     date: Date
     note: str
+
+
+# ---------- Бюджети ----------
+
+Month = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", examples=["2026-12"])
+
+
+class BudgetIn(BaseModel):
+    category_id: int
+    month: str = Month
+    amount: float = Field(gt=0, description="Ліміт витрат у гривнях")
+
+
+class BudgetOut(BaseModel):
+    id: int
+    category_id: int
+    category: str
+    month: str
+    amount: float
+    spent: float        # уже витрачено за місяць, UAH (за курсом НБУ на дату кожної витрати)
+    remaining: float
+    exceeded: bool
