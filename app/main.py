@@ -1,7 +1,8 @@
-"""Точка входу: створення FastAPI-застосунку і службові ендпоінти."""
+"""Точка входу: створення FastAPI-застосунку, журнал запитів і службові ендпоінти."""
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 
 from . import config, db
 from .auth import require_api_key
@@ -17,10 +18,31 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Expense Tracker API",
-    description="Облік витрат і доходів з конвертацією валют за офіційним курсом НБУ.",
+    description="Облік витрат і доходів з конвертацією валют за офіційним курсом НБУ.\n\n"
+                "Усі ендпоінти, крім /health і /version, потребують заголовка `X-API-Key`.",
     version=config.APP_VERSION,
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    """Записує кожен запит у request_log і додає заголовки X-RateLimit-*."""
+    start = time.time()
+    response = await call_next(request)
+    # шаблон маршруту (/transactions/{tx_id}) зручніший для статистики, ніж конкретний URL
+    route = request.scope.get("route")
+    path = getattr(route, "path", request.url.path)
+    key_id = getattr(request.state, "key_id", None)
+    with db.connect() as conn:
+        conn.execute(
+            "INSERT INTO request_log (ts, key_id, method, path, status, duration_ms) VALUES (?, ?, ?, ?, ?, ?)",
+            (start, key_id, request.method, path, response.status_code, round((time.time() - start) * 1000, 1)),
+        )
+    if key_id is not None:
+        response.headers["X-RateLimit-Limit"] = str(config.RATE_LIMIT_PER_MINUTE)
+        response.headers["X-RateLimit-Remaining"] = str(getattr(request.state, "rate_remaining", 0))
+    return response
 
 
 # ---------- Службові ендпоінти (публічні, без ключа) ----------
@@ -39,7 +61,18 @@ def version():
 
 @app.get("/me", tags=["account"], summary="Інформація про поточний ключ")
 def me(key=Depends(require_api_key)):
-    return {"key_id": key["id"], "name": key["name"]}
+    return {"key_id": key["id"], "name": key["name"], "rate_limit_per_minute": config.RATE_LIMIT_PER_MINUTE}
+
+
+@app.get("/me/usage", tags=["account"], summary="Статистика запитів цього ключа за 24 години")
+def usage(key=Depends(require_api_key), conn=Depends(db.get_db)):
+    since = time.time() - 24 * 3600
+    rows = conn.execute(
+        """SELECT method, path, COUNT(*) AS count, ROUND(AVG(duration_ms), 1) AS avg_ms,
+                  SUM(status >= 400) AS errors
+           FROM request_log WHERE key_id = ? AND ts > ?
+           GROUP BY method, path ORDER BY count DESC""", (key["id"], since)).fetchall()
+    return {"period_hours": 24, "total": sum(r["count"] for r in rows), "endpoints": [dict(r) for r in rows]}
 
 
 app.include_router(categories.router)

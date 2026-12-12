@@ -59,6 +59,19 @@ CREATE TABLE IF NOT EXISTS budgets (
     amount      REAL NOT NULL CHECK (amount > 0),
     UNIQUE (key_id, category_id, month)
 );
+
+-- Журнал усіх запитів (і для статистики, і для rate limit).
+-- ts – unix-час у секундах, key_id = NULL для запитів без дійсного ключа.
+CREATE TABLE IF NOT EXISTS request_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts          REAL NOT NULL,
+    key_id      INTEGER,
+    method      TEXT NOT NULL,
+    path        TEXT NOT NULL,
+    status      INTEGER NOT NULL,
+    duration_ms REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_log_key_ts ON request_log (key_id, ts);
 """
 
 
