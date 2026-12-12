@@ -1,0 +1,34 @@
+"""Робота з базою SQLite: підключення і створення таблиць."""
+import sqlite3
+from typing import Iterator
+
+from . import config
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+"""
+
+
+def connect() -> sqlite3.Connection:
+    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(config.DB_PATH)
+    conn.row_factory = sqlite3.Row          # рядки можна читати як словники
+    conn.execute("PRAGMA foreign_keys = ON")  # SQLite за замовчуванням не перевіряє FK
+    return conn
+
+
+def init_db() -> None:
+    with connect() as conn:
+        conn.executescript(SCHEMA)
+
+
+def get_db() -> Iterator[sqlite3.Connection]:
+    """Залежність FastAPI: окреме підключення на кожен запит, закривається після відповіді."""
+    conn = connect()
+    try:
+        yield conn
+    finally:
+        conn.close()
