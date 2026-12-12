@@ -135,6 +135,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 sudo cp deploy/expense-api.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now expense-api
 sudo cp deploy/nginx-api.conf /etc/nginx/sites-available/api.<домен>.conf   # + symlink у sites-enabled
+# ім'я api.<домен> довше 64 символів -> у /etc/nginx/nginx.conf: server_names_hash_bucket_size 128;
 sudo certbot certonly --webroot -w /var/www/html -d api.<домен>
 sudo nginx -t && sudo systemctl reload nginx
 ```
