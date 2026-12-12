@@ -8,6 +8,7 @@ REST API для обліку витрат і доходів у різних ва
 
 - API: `https://api.vasyl-kurliatovych.politechlinux.webuniverseua.com`
 - Документація Swagger: `/docs`, карта ендпоінтів: `/endpoints`
+- Інтерфейс: `https://vasyl-kurliatovych.politechlinux.webuniverseua.com/app/`
 
 ## Стек
 
@@ -22,6 +23,17 @@ Python 3 · FastAPI · SQLite · uvicorn · Nginx (reverse proxy, HTTPS) · Let'
 
 Nginx розшифровує TLS сертифікатом Let's Encrypt і передає запит застосунку,
 який слухає лише локальний інтерфейс, тож напряму ззовні він недоступний.
+
+## Інтерфейс
+
+Статична сторінка (`web/`: HTML + CSS + JavaScript без фреймворків), яку віддає Nginx основного домену
+за адресою `/app/`. Користувач вводить ключ API, сторінка зберігає його в `localStorage` і всі запити
+робить через `fetch()` з заголовком `X-API-Key`: транзакції за місяць, підсумки, бюджети, конвертер.
+
+Сайт і API живуть на різних доменах, тому в API увімкнено **CORS** для основного домену
+(`CORS_ORIGINS` в `app/config.py`): браузер спершу шле preflight-запит `OPTIONS`, і лише отримавши
+дозвіл, надсилає запит із ключем. Локально: `python -m http.server 5500 --directory web`,
+сторінка `http://localhost:5500/?api=http://127.0.0.1:8000`.
 
 ## Автентифікація
 
@@ -140,7 +152,7 @@ sudo certbot certonly --webroot -w /var/www/html -d api.<домен>
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Оновлення: `git pull && sudo systemctl restart expense-api`.
+Оновлення: `deploy/update.sh` (git pull, залежності, перезапуск служби, копіювання `web/` у `/var/www/html/app/`).
 
 ## Структура
 
@@ -155,6 +167,7 @@ app/
   schemas.py       Pydantic-моделі (валідація вводу/виводу)
   manage.py        CLI для ключів
   routers/         categories, transactions, reports (бюджети+звіти), currency
-deploy/            systemd-служба і конфіг Nginx
+web/               інтерфейс (index.html, app.js, style.css)
+deploy/            systemd-служба, конфіг Nginx, скрипт оновлення
 tests/             pytest
 ```
