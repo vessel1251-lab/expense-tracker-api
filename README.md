@@ -148,7 +148,8 @@ sudo cp deploy/expense-api.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now expense-api
 sudo cp deploy/nginx-api.conf /etc/nginx/sites-available/api.<домен>.conf   # + symlink у sites-enabled
 # ім'я api.<домен> довше 64 символів -> у /etc/nginx/nginx.conf: server_names_hash_bucket_size 128;
-sudo certbot certonly --webroot -w /var/www/html -d api.<домен>
+# один сертифікат на обидва імена (розширення сертифіката основного домену, --expand)
+sudo certbot certonly --webroot -w /var/www/html --cert-name <домен> -d <домен> -d api.<домен> --expand
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
