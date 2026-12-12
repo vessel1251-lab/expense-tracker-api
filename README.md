@@ -69,7 +69,7 @@ python -m app.manage revoke-key 2
 
 ## Версія
 
-`GET /version` → `{"version": "1.0.0", "git_commit": "caed93f"}`.
+`GET /version` → `{"version": "1.0.0", "git_commit": "caed93f", "author": "Курлятович Василь", "group": "КІСК-12"}`.
 Статична версія – `APP_VERSION` в `app/config.py`; хеш коміту визначається автоматично
 командою `git rev-parse --short HEAD` під час запуску (запасний варіант – змінна `GIT_COMMIT`).
 
@@ -80,7 +80,7 @@ python -m app.manage revoke-key 2
 | Метод | Шлях | Ключ | Опис |
 |---|---|---|---|
 | GET | `/health` | ні | Чи працює сервіс |
-| GET | `/version` | ні | Версія застосунку і git-коміт |
+| GET | `/version` | ні | Версія застосунку, git-коміт, автор і група |
 | GET | `/endpoints` | ні | Карта ендпоінтів |
 | GET | `/me` | так | Інформація про поточний ключ |
 | GET | `/me/usage` | так | Статистика запитів цього ключа за 24 години |

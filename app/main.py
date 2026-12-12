@@ -70,9 +70,10 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/version", tags=["service"], summary="Версія застосунку і git-коміт")
+@app.get("/version", tags=["service"], summary="Версія застосунку, git-коміт, автор і група")
 def version():
-    return {"version": config.APP_VERSION, "git_commit": git_commit()}
+    return {"version": config.APP_VERSION, "git_commit": git_commit(),
+            "author": config.AUTHOR, "group": config.GROUP}
 
 
 @app.get("/endpoints", tags=["service"], summary="Карта ендпоінтів")

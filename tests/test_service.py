@@ -10,6 +10,7 @@ def test_health(client):
 def test_version(client):
     body = client.get("/version").json()
     assert body["version"] == config.APP_VERSION
+    assert body["author"] == config.AUTHOR and body["group"] == config.GROUP
     assert body["git_commit"]  # хеш або "unknown", але не порожньо
 
 
