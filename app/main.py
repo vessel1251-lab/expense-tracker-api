@@ -5,6 +5,7 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from . import config, db
 from .auth import require_api_key
@@ -26,6 +27,16 @@ app = FastAPI(
                 "Усі ендпоінти, крім /health і /version, потребують заголовка `X-API-Key`.",
     version=config.APP_VERSION,
     lifespan=lifespan,
+)
+
+# CORS: браузер спершу шле preflight-запит OPTIONS (без ключа), щоб дізнатися, чи можна
+# надіслати заголовок X-API-Key з іншого домену. Відповідає на нього цей middleware.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.CORS_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["X-API-Key", "Content-Type"],
+    expose_headers=["X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After"],
 )
 
 

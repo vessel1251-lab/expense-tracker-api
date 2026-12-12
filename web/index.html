@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Облік витрат</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Облік витрат</h1>
+  <div id="keybox">
+    <input id="key" type="password" placeholder="Ключ API (X-API-Key)" autocomplete="off">
+    <button id="saveKey">Увійти</button>
+    <button id="logout" class="ghost" hidden>Вийти</button>
+  </div>
+</header>
+
+<div id="msg" hidden></div>
+
+<main id="app" hidden>
+  <section class="toolbar">
+    <label>Місяць <input id="month" type="month"></label>
+    <label>Валюта звіту
+      <select id="repCur"><option>UAH</option><option>USD</option><option>EUR</option></select>
+    </label>
+    <span id="limit" class="muted"></span>
+  </section>
+
+  <section class="cards">
+    <div class="card"><span>Доходи</span><b id="income">–</b></div>
+    <div class="card"><span>Витрати</span><b id="expense">–</b></div>
+    <div class="card"><span>Баланс</span><b id="balance">–</b></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Нова транзакція</h2>
+      <form id="txForm">
+        <select id="txCat" required></select>
+        <div class="row">
+          <input id="txAmount" type="number" step="0.01" min="0.01" placeholder="Сума" required>
+          <select id="txCur"><option>UAH</option><option>USD</option><option>EUR</option><option>PLN</option></select>
+        </div>
+        <input id="txDate" type="date" required>
+        <input id="txNote" maxlength="200" placeholder="Нотатка">
+        <button>Додати</button>
+      </form>
+
+      <h2>Категорії</h2>
+      <form id="catForm" class="row">
+        <input id="catName" maxlength="50" placeholder="Назва" required>
+        <select id="catKind"><option value="expense">витрата</option><option value="income">дохід</option></select>
+        <button>+</button>
+      </form>
+      <ul id="cats" class="list"></ul>
+    </section>
+
+    <section class="panel wide">
+      <h2>Транзакції за місяць</h2>
+      <table>
+        <thead><tr><th>Дата</th><th>Категорія</th><th>Сума</th><th>Нотатка</th><th></th></tr></thead>
+        <tbody id="txs"></tbody>
+      </table>
+
+      <h2>За категоріями</h2>
+      <div id="byCat"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Бюджети</h2>
+      <form id="budForm" class="row">
+        <select id="budCat" required></select>
+        <input id="budAmount" type="number" min="1" placeholder="Ліміт, ₴" required>
+        <button>OK</button>
+      </form>
+      <div id="budgets"></div>
+
+      <h2>Конвертер (курс НБУ)</h2>
+      <form id="convForm">
+        <div class="row">
+          <input id="cvAmount" type="number" step="0.01" min="0.01" value="100" required>
+          <select id="cvFrom"><option>USD</option><option>EUR</option><option>PLN</option><option>UAH</option></select>
+          <span>→</span>
+          <select id="cvTo"><option>UAH</option><option>USD</option><option>EUR</option><option>PLN</option></select>
+        </div>
+        <button>Конвертувати</button>
+      </form>
+      <p id="cvResult" class="result"></p>
+      <p id="rates" class="muted"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="muted">
+  <span id="ver"></span> · <a id="docs" target="_blank">API docs</a> ·
+  <a href="https://github.com/vessel1251-lab/expense-tracker-api" target="_blank">GitHub</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

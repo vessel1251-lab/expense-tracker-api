@@ -17,3 +17,9 @@ RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "60"))
 
 # Адреса API Національного банку України (зовнішнє джерело даних).
 NBU_URL = "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange"
+
+# Звідки браузеру дозволено звертатися до API (CORS): сайт-інтерфейс живе на іншому домені.
+CORS_ORIGINS = [o.strip() for o in os.environ.get(
+    "CORS_ORIGINS",
+    "https://vasyl-kurliatovych.politechlinux.webuniverseua.com,http://localhost:5500,http://127.0.0.1:5500",
+).split(",") if o.strip()]
