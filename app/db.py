@@ -19,6 +19,27 @@ CREATE TABLE IF NOT EXISTS api_keys (
     active     INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Категорії належать конкретному ключу: кожен ключ бачить лише свої дані.
+CREATE TABLE IF NOT EXISTS categories (
+    id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    key_id INTEGER NOT NULL REFERENCES api_keys(id),
+    name   TEXT NOT NULL,
+    kind   TEXT NOT NULL CHECK (kind IN ('expense', 'income')),
+    UNIQUE (key_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    key_id      INTEGER NOT NULL REFERENCES api_keys(id),
+    category_id INTEGER NOT NULL REFERENCES categories(id),
+    amount      REAL NOT NULL CHECK (amount > 0),
+    currency    TEXT NOT NULL,
+    date        TEXT NOT NULL,          -- YYYY-MM-DD
+    note        TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS ix_tx_key_date ON transactions (key_id, date);
 """
 
 
