@@ -25,3 +25,12 @@ def test_request_log_and_usage(client, auth):
     u = client.get("/me/usage", headers=auth).json()
     assert u["total"] == 2
     assert {e["path"]: e["errors"] for e in u["endpoints"]} == {"/categories": 0, "/categories/{cat_id}": 1}
+
+
+def test_parallel_requests(client, auth):
+    """Сторінка шле кілька запитів одночасно: з'єднання з БД не має падати між потоками."""
+    from concurrent.futures import ThreadPoolExecutor
+    paths = ["/categories", "/transactions", "/budgets?month=2026-12", "/me"] * 5
+    with ThreadPoolExecutor(8) as ex:
+        codes = list(ex.map(lambda p: client.get(p, headers=auth).status_code, paths))
+    assert codes == [200] * len(paths)

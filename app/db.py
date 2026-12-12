@@ -77,7 +77,10 @@ CREATE INDEX IF NOT EXISTS ix_log_key_ts ON request_log (key_id, ts);
 
 def connect() -> sqlite3.Connection:
     config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(config.DB_PATH)
+    # check_same_thread=False: FastAPI може створити з'єднання (залежність get_db) в одному
+    # потоці пулу, а виконати обробник в іншому. Кожен запит має власне з'єднання і
+    # користується ним послідовно, тож це безпечно. timeout – чекати, якщо базу пише інший запит.
+    conn = sqlite3.connect(config.DB_PATH, check_same_thread=False, timeout=10)
     conn.row_factory = sqlite3.Row          # рядки можна читати як словники
     conn.execute("PRAGMA foreign_keys = ON")  # SQLite за замовчуванням не перевіряє FK
     return conn
